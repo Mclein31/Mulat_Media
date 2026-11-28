@@ -7,7 +7,7 @@ let authPromise;
 async function authClient() {
   if (!authPromise) {
     authPromise = fetch('/api/newsroom?resource=config').then(async response => {
-      const config = await response.json();
+      const config = await response.json().catch(() => ({}));
       if (!response.ok || !config.authUrl) throw new Error(config.error || 'Sign-in is not configured yet.');
       return createAuthClient(new URL(config.authUrl, window.location.origin).href, {
         adapter: BetterAuthVanillaAdapter({ fetchOptions: { credentials: 'include' } })
@@ -35,7 +35,7 @@ async function request(resource, { method = 'GET', query = {}, body, authenticat
   const response = await fetch(`/api/newsroom?${params}`, {
     method, headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal
   });
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
   return data;
 }

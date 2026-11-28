@@ -56,7 +56,7 @@
     widget.setAttribute('aria-label', 'Site statistics and feedback');
 
     widget.innerHTML = [
-      '<div class="stats-drag-handle" id="statsDragHandle" title="Drag to reposition" aria-label="Drag widget handle">',
+      '<div class="stats-drag-handle" id="statsDragHandle" title="Drag to reposition" aria-hidden="true">',
       '  <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">',
       '    <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>',
       '    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>',
@@ -274,6 +274,7 @@
     likeBtn.addEventListener('click', handleLikeClick);
 
     function createHeartBurst(btn) {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var rect = btn.getBoundingClientRect();
       for (var i = 0; i < 6; i++) {
         var heart = document.createElement('span');

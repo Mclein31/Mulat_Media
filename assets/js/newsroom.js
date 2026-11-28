@@ -37,6 +37,56 @@
     });
   }
 
+  function safeImageUrl(url) {
+    var value = typeof url === 'string' ? url.trim() : '';
+    if (!value || /[\s\x00-\x1F\x7F]/.test(value)) return '';
+    if (/^https?:\/\//i.test(value)) {
+      try {
+        var parsed = new URL(value);
+        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname ? parsed.href : '';
+      } catch (e) {
+        return '';
+      }
+    }
+    if (/^(?:\.\.\/)*assets\//.test(value)) {
+      var rest = value.replace(/^(?:\.\.\/)*assets\//, '');
+      return rest && rest.indexOf('..') === -1 && /^[a-zA-Z0-9._/-]+$/.test(rest) ? value : '';
+    }
+    if (value.indexOf('/api/media/article-photos/') === 0) {
+      var key = value.slice('/api/media/'.length);
+      var segments = key.split('/');
+      if (segments.length < 2) return '';
+      for (var i = 0; i < segments.length; i++) {
+        if (!/^[a-zA-Z0-9_-][a-zA-Z0-9._-]{0,254}$/.test(segments[i]) || segments[i].indexOf('..') !== -1) return '';
+      }
+      return /\.(?:jpe?g|png|webp|gif)$/i.test(segments[segments.length - 1]) ? value : '';
+    }
+    return '';
+  }
+
+  function wireImageFallbacks(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    Array.prototype.forEach.call(root.querySelectorAll('img[data-fallback-hide], img[data-fallback-label]'), function (img) {
+      img.addEventListener('error', function () {
+        var hideTarget = img.getAttribute('data-fallback-hide');
+        if (hideTarget) {
+          var el = img.closest ? img.closest(hideTarget) : img.parentElement;
+          if (el) el.hidden = true;
+          return;
+        }
+        var label = img.getAttribute('data-fallback-label');
+        var parent = img.parentElement;
+        if (parent && typeof document.createElement === 'function') {
+          var placeholder = document.createElement('div');
+          placeholder.className = 'no-image';
+          placeholder.textContent = label || '';
+          parent.textContent = '';
+          parent.appendChild(placeholder);
+        }
+      });
+    });
+  }
+
   function hasSupabase() {
     if (!global.MulatSupabase) {
       console.error('MulatSupabase is not loaded — check that supabase-client.js is included before newsroom.js.');
@@ -258,7 +308,7 @@
     if (redirectParam) {
       try {
         var candidate = new URL(p + redirectParam, window.location.href);
-        if (candidate.origin === window.location.origin && /^https?:$/.test(candidate.protocol)) redirectTarget = candidate;
+        if (candidate.origin === window.location.origin && /^https?:$/.test(candidate.protocol) && candidate.pathname.indexOf('/api/') !== 0) redirectTarget = candidate;
         else redirectParam = null;
       } catch (e) { redirectParam = null; }
     }
@@ -607,6 +657,7 @@
 
     var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
     var pendingImageFile = null;
+    var removedExistingImage = false;
 
     var dropzone = document.getElementById('imageDropzone');
     var fileInput = document.getElementById('articleImageFile');
@@ -650,6 +701,7 @@
         return;
       }
       pendingImageFile = file;
+      removedExistingImage = false;
       var reader = new FileReader();
       reader.onload = function (e) { showPreview(e.target.result); };
       reader.onerror = function () { showDzError('Could not read that file. Please try again.'); };
@@ -695,6 +747,7 @@
     if (dzRemove) {
       dzRemove.addEventListener('click', function (e) {
         e.stopPropagation();
+        removedExistingImage = true;
         clearPreview();
         showDzError('');
       });
@@ -754,7 +807,7 @@
             return;
           }
           imageUrl = uploadResult.url;
-        } else if (!imageUrl && editingArticle) {
+        } else if (!imageUrl && editingArticle && !removedExistingImage) {
           imageUrl = editingArticle.image || '';
         }
 
@@ -926,19 +979,30 @@
 
   function wireDeleteButtons(root, onDeleted) {
     var scope = root || document;
-    Array.prototype.forEach.call(scope.querySelectorAll('.card-delete-btn'), function (btn) {
+    Array.prototype.forEach.call(scope.querySelectorAll('.card-delete-btn, .btn-delete'), function (btn) {
       btn.addEventListener('click', async function (e) {
         e.preventDefault();
         e.stopPropagation();
-        if (!getMember()) return;
+        if (!getMember() || btn.disabled) return;
         var id = btn.getAttribute('data-delete-id');
         var title = btn.getAttribute('data-delete-title') || 'this article';
         if (!window.confirm('Delete "' + title + '"? This can\'t be undone.')) return;
-        var result = await deleteArticle(id);
-        if (result.ok) {
-          if (typeof onDeleted === 'function') onDeleted(id);
-        } else {
-          window.alert(result.error || 'You do not have permission to delete this.');
+        var prevText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Deleting…';
+        try {
+          var result = await deleteArticle(id);
+          if (result.ok) {
+            if (typeof onDeleted === 'function') onDeleted(id);
+          } else {
+            btn.disabled = false;
+            btn.textContent = prevText;
+            window.alert(result.error || 'You do not have permission to delete this.');
+          }
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+          window.alert((err && err.message) || 'You do not have permission to delete this.');
         }
       });
     });
@@ -977,8 +1041,9 @@
     var main = featured[0];
     var secondary = featured.slice(1);
 
-    var mainMedia = main.image
-      ? '<img src="' + escapeHtml(main.image) + '" alt="' + escapeHtml(main.title) + '" onerror="this.closest(\'figure\').hidden=true;">'
+    var mainImg = safeImageUrl(main.image);
+    var mainMedia = mainImg
+      ? '<img src="' + escapeHtml(mainImg) + '" alt="' + escapeHtml(main.title) + '" loading="lazy" decoding="async" data-fallback-hide="figure">'
       : '';
 
     var featureHtml =
@@ -1007,11 +1072,13 @@
       '</div>';
 
     featureEl.innerHTML = featureHtml;
+    wireImageFallbacks(featureEl);
 
     if (rest.length) {
       moreGrid.innerHTML = rest.map(function (a) {
-        var media = a.image
-          ? '<img src="' + escapeHtml(a.image) + '" alt="' + escapeHtml(a.title) + '" onerror="this.parentElement.innerHTML=\'<div class=&quot;no-image&quot;>' + escapeHtml(a.categoryName) + '</div>\'">'
+        var cardImg = safeImageUrl(a.image);
+        var media = cardImg
+          ? '<img src="' + escapeHtml(cardImg) + '" alt="' + escapeHtml(a.title) + '" loading="lazy" decoding="async" data-fallback-label="' + escapeHtml(a.categoryName) + '">'
           : '<div class="no-image">' + escapeHtml(a.categoryName) + '</div>';
         return (
           '<div class="story-card">' +
@@ -1025,6 +1092,7 @@
           '</div>'
         );
       }).join('');
+      wireImageFallbacks(moreGrid);
       if (moreSection) moreSection.hidden = false;
     } else {
       moreGrid.innerHTML = '';
@@ -1132,6 +1200,7 @@
       listContainer.innerHTML = '<div class="queue-loading">Loading submissions…</div>';
       var allSubmissions = [];
       var pendingSubmissions = [];
+      var loadFailed = false;
 
       try {
         if (eic) {
@@ -1145,6 +1214,7 @@
         console.error('Error loading queue:', e);
         allSubmissions = [];
         pendingSubmissions = [];
+        loadFailed = true;
       }
 
       // Update tab labels with counts
@@ -1156,17 +1226,21 @@
       }
 
       var displayArticles = currentTab === 'pending' ? pendingSubmissions : allSubmissions;
-      renderList(displayArticles);
+      renderList(displayArticles, loadFailed);
     }
 
-    function renderList(articles) {
+    function renderList(articles, loadFailed) {
       if (!articles || !articles.length) {
         listContainer.innerHTML = '';
         if (emptyEl) {
           emptyEl.hidden = false;
-          emptyEl.textContent = currentTab === 'pending'
-            ? (eic ? 'No articles currently awaiting review. All caught up!' : 'You have no pending submissions awaiting review.')
-            : 'No articles found in this view.';
+          if (loadFailed) {
+            emptyEl.textContent = 'Could not load submissions right now. Please refresh and try again.';
+          } else {
+            emptyEl.textContent = currentTab === 'pending'
+              ? (eic ? 'No articles currently awaiting review. All caught up!' : 'You have no pending submissions awaiting review.')
+              : 'No articles found in this view.';
+          }
         }
         return;
       }
@@ -1179,8 +1253,9 @@
           ? '<span class="status-badge pending">&#9203; Pending EIC Verification</span>'
           : '<span class="status-badge approved">&#10003; Published Live</span>';
 
-        var mediaHtml = a.image
-          ? '<div class="queue-card-thumb"><img src="' + escapeHtml(a.image) + '" alt=""></div>'
+        var thumbImg = safeImageUrl(a.image);
+        var mediaHtml = thumbImg
+          ? '<div class="queue-card-thumb"><img src="' + escapeHtml(thumbImg) + '" alt="" loading="lazy" decoding="async" data-fallback-label="' + escapeHtml(a.categoryName) + '"></div>'
           : '<div class="queue-card-thumb placeholder"><span>' + escapeHtml(a.categoryName) + '</span></div>';
 
         var approveBtnHtml = canApproveArticle(a)
@@ -1238,7 +1313,8 @@
         });
       });
 
-      // Wire up delete buttons
+      // Wire up delete buttons & image fallbacks
+      wireImageFallbacks(listContainer);
       wireDeleteButtons(listContainer, function () { loadArticles(); });
     }
 
@@ -1246,7 +1322,11 @@
       tabPending.addEventListener('click', function () {
         currentTab = 'pending';
         tabPending.classList.add('active');
-        if (tabAll) tabAll.classList.remove('active');
+        tabPending.setAttribute('aria-pressed', 'true');
+        if (tabAll) {
+          tabAll.classList.remove('active');
+          tabAll.setAttribute('aria-pressed', 'false');
+        }
         loadArticles();
       });
     }
@@ -1255,7 +1335,11 @@
       tabAll.addEventListener('click', function () {
         currentTab = 'all';
         tabAll.classList.add('active');
-        if (tabPending) tabPending.classList.remove('active');
+        tabAll.setAttribute('aria-pressed', 'true');
+        if (tabPending) {
+          tabPending.classList.remove('active');
+          tabPending.setAttribute('aria-pressed', 'false');
+        }
         loadArticles();
       });
     }
@@ -1322,8 +1406,9 @@
       if (resultsLabel) resultsLabel.textContent = 'Search Results (' + count + ')';
 
       gridEl.innerHTML = items.map(function (a) {
-        var media = a.image
-          ? '<img src="' + escapeHtml(a.image) + '" alt="' + escapeHtml(a.title) + '" onerror="this.parentElement.innerHTML=\'<div class=&quot;no-image&quot;>' + escapeHtml(a.categoryName) + '</div>\'">'
+        var searchImg = safeImageUrl(a.image);
+        var media = searchImg
+          ? '<img src="' + escapeHtml(searchImg) + '" alt="' + escapeHtml(a.title) + '" loading="lazy" decoding="async" data-fallback-label="' + escapeHtml(a.categoryName) + '">'
           : '<div class="no-image">' + escapeHtml(a.categoryName) + '</div>';
         var tagText = a.categoryName && a.tag && a.tag !== a.categoryName
           ? escapeHtml(a.categoryName) + ' &middot; ' + escapeHtml(a.tag)
@@ -1339,6 +1424,7 @@
           '</article>'
         );
       }).join('');
+      wireImageFallbacks(gridEl);
       resultsEl.hidden = false;
     }
 

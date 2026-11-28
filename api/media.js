@@ -84,6 +84,7 @@ module.exports = async function media(req, res) {
     if (!headOnly && (!object.Body || typeof object.Body[Symbol.asyncIterator] !== 'function')) throw new Error('Missing photo body.');
     res.statusCode = 200;
     res.setHeader('Cache-Control', CACHE);
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
     res.setHeader('Content-Type', type);
     res.setHeader('Content-Length', length);
     if (etag) res.setHeader('ETag', etag);

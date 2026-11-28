@@ -639,7 +639,7 @@
       toggleBtn.setAttribute('aria-label', 'Play Mulat Wordle');
       toggleBtn.setAttribute('data-tooltip', 'Play Wordle');
       toggleBtn.innerHTML = [
-        '<svg class="wordle-toggle-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">',
+        '<svg class="wordle-toggle-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
         '  <rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="#22c55e" stroke="#22c55e"></rect>',
         '  <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="#f97316" stroke="#f97316"></rect>',
         '  <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="#64748b" stroke="#64748b"></rect>',
@@ -671,19 +671,19 @@
 
       modalEl.innerHTML = [
         '<div class="wordle-dialog">',
-        '  <canvas id="wordleConfettiCanvas"></canvas>',
-        '  <div class="wordle-toast-container" id="wordleToastContainer"></div>',
+        '  <canvas id="wordleConfettiCanvas" aria-hidden="true"></canvas>',
+        '  <div class="wordle-toast-container" id="wordleToastContainer" role="status" aria-live="polite"></div>',
         '  <header class="wordle-header">',
         '    <div class="wordle-header-left">',
-        '      <button class="wordle-icon-btn" id="wordleHelpBtn" title="How to Play" aria-label="How to play">',
-        '        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+        '      <button type="button" class="wordle-icon-btn" id="wordleHelpBtn" title="How to Play" aria-label="How to play">',
+        '        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
         '          <circle cx="12" cy="12" r="10"></circle>',
         '          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>',
         '          <line x1="12" y1="17" x2="12.01" y2="17"></line>',
         '        </svg>',
         '      </button>',
-        '      <button class="wordle-icon-btn" id="wordleMuteBtn" title="Toggle Sound" aria-label="Toggle sound">',
-        '        <svg id="wordleMuteIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+        '      <button type="button" class="wordle-icon-btn" id="wordleMuteBtn" title="Toggle Sound" aria-label="Toggle sound">',
+        '        <svg id="wordleMuteIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
         '          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>',
         '          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>',
         '        </svg>',
@@ -697,15 +697,15 @@
         '      <span class="wordle-subtitle" id="wordleSubtitle">6 Tries • 5 Letters</span>',
         '    </div>',
         '    <div class="wordle-header-right">',
-        '      <button class="wordle-icon-btn" id="wordleStatsBtn" title="Statistics" aria-label="View statistics">',
-        '        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+        '      <button type="button" class="wordle-icon-btn" id="wordleStatsBtn" title="Statistics" aria-label="View statistics">',
+        '        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
         '          <line x1="18" y1="20" x2="18" y2="10"></line>',
         '          <line x1="12" y1="20" x2="12" y2="4"></line>',
         '          <line x1="6" y1="20" x2="6" y2="14"></line>',
         '        </svg>',
         '      </button>',
-        '      <button class="wordle-icon-btn" id="wordleCloseBtn" title="Close" aria-label="Close modal">',
-        '        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+        '      <button type="button" class="wordle-icon-btn" id="wordleCloseBtn" title="Close" aria-label="Close modal">',
+        '        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
         '          <line x1="18" y1="6" x2="6" y2="18"></line>',
         '          <line x1="6" y1="6" x2="18" y2="18"></line>',
         '        </svg>',
@@ -750,7 +750,7 @@
         '      <div class="wordle-example-desc"><strong>Gray</strong> (<code>O</code>) is <strong>not in the word</strong> in any spot.</div>',
         '    </div>',
         '    <div class="wordle-subview-actions">',
-        '      <button class="wordle-btn-primary" id="wordleHelpCloseBtn">Got it! Let\'s Play</button>',
+        '      <button type="button" class="wordle-btn-primary" id="wordleHelpCloseBtn">Got it! Let\'s Play</button>',
         '    </div>',
         '  </div>',
         '  <!-- SUBVIEW: STATS & RESULTS -->',
@@ -781,9 +781,9 @@
         '      <div class="wordle-countdown-time" id="wordleCountdown">--:--:--</div>',
         '    </div>',
         '    <div class="wordle-subview-actions">',
-        '      <button class="wordle-btn-secondary" id="wordleStatsCloseBtn">View Board</button>',
-        '      <button class="wordle-btn-primary" id="wordleShareBtn">',
-        '        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+        '      <button type="button" class="wordle-btn-secondary" id="wordleStatsCloseBtn">View Board</button>',
+        '      <button type="button" class="wordle-btn-primary" id="wordleShareBtn">',
+        '        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
         '          <circle cx="18" cy="5" r="3"></circle>',
         '          <circle cx="6" cy="12" r="3"></circle>',
         '          <circle cx="18" cy="19" r="3"></circle>',
@@ -858,6 +858,7 @@
 
       rowKeys.forEach(function (key) {
         var btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'wordle-key';
         btn.setAttribute('data-key', key);
 
@@ -866,7 +867,7 @@
           btn.textContent = 'ENTER';
         } else if (key === 'BACKSPACE') {
           btn.classList.add('key-wide');
-          btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>';
+          btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>';
           btn.setAttribute('aria-label', 'Backspace');
         } else {
           btn.textContent = key;
@@ -1110,6 +1111,7 @@
   // --- CONFETTI PARTICLE SYSTEM ---
   function launchConfetti() {
     if (!confettiCanvas) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var ctx = confettiCanvas.getContext('2d');
     if (!ctx) return;
 
@@ -1405,6 +1407,8 @@
     }
     startNewGame();
     if (modalEl) modalEl.classList.add('wordle-active');
+    var closeBtn = document.getElementById('wordleCloseBtn');
+    if (closeBtn) closeBtn.focus();
   }
 
   function closeModal() {
@@ -1414,6 +1418,8 @@
       countdownInterval = null;
     }
     closeSubviews();
+    var toggleBtn = document.getElementById('wordleToggle');
+    if (toggleBtn) toggleBtn.focus();
   }
 
   // --- INITIALIZE ON DOM READY ---

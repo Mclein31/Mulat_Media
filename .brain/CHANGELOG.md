@@ -5,10 +5,17 @@ project: Mulat_Media_Website
 tags:
   - changelog
   - history
-last_updated: 2026-11-16
+last_updated: 2026-11-28
 ---
 
 # 📜 Mulat_Media_Website — Changelog
+
+## 2026-11-28 — Security hardening, bug fixes, accessibility & performance review
+- **Added**: Per-instance sliding-window rate limiter (`lib/rate-limit.cjs`) applied to auth `POST` routes, newsroom `eligibility`, `upload`, `search`, and article mutations (`429` + `Retry-After`).
+- **Hardened**: `api/newsroom.js` (strict JSON parsing, query `id`/`category`/`scope` validation, per-resource HTTP method enforcement with `Allow`, strict image URL validation, `ALLOWED_WRITE_COLUMNS` allowlist assertion, field size limits, `LIMIT 200` on list queries, `expose`-gated error masking, `X-Content-Type-Options: nosniff`), `api/auth.js` (per-route method enforcement, 64 KB `POST` body cap, `X-Content-Type-Options: nosniff`), `api/media.js` (`Content-Security-Policy: default-src 'none'; sandbox` on 200 responses), and `vercel.json` (`Strict-Transport-Security`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Content-Security-Policy`, and immutable cache header for `/assets/fonts/woff2/*`).
+- **Fixed**: Review Queue `.btn-delete` click wiring, photo-removal preservation during article editing, and failure-vs-empty distinction in `assets/js/newsroom.js`; invalid category fallback and safe image URL checks in `assets/js/article-page.js`; non-JSON response error handling in `assets/js/backend-client.source.js` (rebuilt `assets/js/supabase-client.js`); replaced inline `onerror=` attributes with DOM listeners; `canEditAcknowledgement()` check on `acknowledgement.html`.
+- **Improved (Accessibility & Performance)**: Added `.skip-link`, `<main id="main-content">`, `aria-current="page"`, and `<div class="logo">` (removing duplicate `<h1>`) across all 28 HTML pages; replaced placeholder `alt` text (`image-N`, `*-photo`) and added `fetchpriority="high"` / `loading="lazy"` + `decoding="async"` on static images; added `@media (prefers-reduced-motion: reduce)` handling in `general.css`, `index.html` preloader (with 4 s fallback), `assets/js/wordle.js` (with button types, dialog focus management, and live toast region), and `assets/js/stats-widget.js`; added ARIA attributes on submission messages and review-queue filter tabs.
+- **Added**: Regression test suite in `tests/hardening.test.cjs` (34/34 tests passing).
 
 ## 2026-11-16 — Article search & npm audit review
 - **Added**: Parameterized, length-capped `q` search filter (`title`, `excerpt`, `author_name`, approved articles only) in `api/newsroom.js`, `searchArticles` in `assets/js/backend-client.source.js`, and an accessible 250ms debounced search bar with loading/empty/no-results/error states on `articles.html` (`articles.css`, `assets/js/newsroom.js`).

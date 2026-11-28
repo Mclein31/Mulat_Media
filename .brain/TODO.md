@@ -5,7 +5,7 @@ project: Mulat_Media_Website
 tags:
   - todo
   - backlog
-last_updated: 2026-11-16
+last_updated: 2026-11-28
 ---
 
 # 📋 Mulat_Media_Website — TODO & Task Tracker
@@ -24,6 +24,7 @@ last_updated: 2026-11-16
 - [ ] Push notification alerts for breaking campus news announcements.
 
 ## ✅ Done
+- [x] Security hardening, bug fixes, and accessibility/performance review (2026-11-28): Added sliding-window per-instance rate limiting (`lib/rate-limit.cjs`), strict JSON/query/HTTP-method/image-URL/SQL-column validation and unexposed error masking across `api/newsroom.js` and `api/auth.js`, sandbox CSP on `api/media.js`, security and immutable font cache headers in `vercel.json`, Review Queue delete/photo-removal/error-state bug fixes and DOM-safe image fallbacks in `assets/js/newsroom.js` and `assets/js/article-page.js`, keyboard/ARIA/reduced-motion improvements in `assets/js/wordle.js`, `assets/js/stats-widget.js`, `general.css`, and all 28 HTML pages, plus regression tests in `tests/hardening.test.cjs`.
 - [x] Implement article search filter with live debounce (originally planned on Supabase full-text search; would now go through `/api/newsroom` and Neon Postgres). — done 2026-11-16: Added parameterized, length-capped `q` filter (`status='approved'` only) in `api/newsroom.js`, `searchArticles` in `assets/js/backend-client.source.js`, and 250ms debounced accessible search UI on `articles.html` (`articles.css`, `assets/js/newsroom.js`) with Node tests (`tests/search.test.cjs`).
 - [x] Review the seven low-severity transitive `npm audit` findings. — done 2026-11-16: Reviewed all 7 findings (`npm audit --json` + `npm audit fix --dry-run`); all share one transitive chain from `@neondatabase/auth@0.6.0-beta` with no non-breaking fix available (`--force` refused; `package.json`/`package-lock.json` unchanged):
   1. `deepmerge` (`>=4.2.0 <=4.3.1`, GHSA-gcqx-w48m-w2h4, prototype poisoning in `mergeObject()`): kept at `4.3.1` (latest; no upstream patch exists).
@@ -41,3 +42,12 @@ last_updated: 2026-11-16
 - [x] Create staff accounts: eight Neon Auth accounts provisioned 2026-11-02 (replaces "onboard staff with Supabase member accounts").
 - [x] Migrate backend from Supabase to Neon + R2 and deploy to production (2026-11-02, `5c67cbb`).
 - [x] Self-host all fonts instead of Google Fonts (2026-11-05, `eeb411c`).
+
+## Suggested improvements (research 2026-11-28)
+- **Distributed rate limiting**: `lib/rate-limit.cjs` enforces limits per serverless instance in memory; configure Vercel Firewall / WAF rate-limit rules or an external store (e.g., Upstash Redis) for cross-instance enforcement on `/api/auth/*` and `/api/newsroom`.
+- **Image optimization**: Static assets under `assets/images/` and `assets/logo/` total >15 MB (`assets/images/ollagangi.png` 6.6 MB, `image1.jpeg` 2.3 MB, `lee.jpg` 1.7 MB, `assets/logo/mulat-logo-circle.png` 1.6 MB, `toledo.JPG` 1.0 MB); convert to compressed WebP/AVIF and right-sized dimensions.
+- **Exclude unused `.ttf` fonts from deploy output**: `scripts/build-site.cjs` copies all of `assets/fonts/` (including unused variable/static `.ttf` directories alongside `assets/fonts/woff2/`) into `public/`; filter `build-site.cjs` to ship only `fonts.css` and `woff2/`.
+- **Remove `'unsafe-inline'` from CSP `script-src`**: Extract the duplicated inline theme/date/nav scripts across all 28 HTML pages into a shared `assets/js/site.js` so `vercel.json` CSP can drop `'unsafe-inline'` for scripts.
+- **SEO & social metadata**: Add unique `<meta name="description">` and Open Graph tags across public HTML pages.
+- **Editorial copy & privacy checks (owner/EIC review)**: `core-values.html` item 07 ("Student Empowerment") duplicates item 06 ("Service")'s paragraph verbatim; `index.html` Core Values teaser says "Five principles" while `core-values.html` lists eight; confirm whether staff personal emails and phone numbers on `members/*.html` should remain public.
+- **Article pagination**: `GET /api/newsroom?resource=articles` now caps results at `LIMIT 200`; add cursor or offset pagination before the published archive approaches 200 stories.

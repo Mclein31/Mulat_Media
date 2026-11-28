@@ -20,8 +20,9 @@
 <link rel="alternate" type="application/rss+xml" title="Mulat Media RSS Feed" href="feed.xml">
 </head>
 <body class="preloader-active">
+<a href="#main-content" class="skip-link">Skip to main content</a>
 <!-- PRELOADER -->
-<div id="preloader">
+<div id="preloader" aria-hidden="true">
   <img src="assets/logo/mulat-logo-circle.png" alt="Mulat Media" class="preloader-logo">
 </div>
 
@@ -38,7 +39,7 @@
       <img id="navToggleIcon" src="assets/icons/menu-light.png" alt="Menu">
     </button>
     <div class="nav-links" id="navLinks">
-    <a href="index.html" class="active">Home</a>
+    <a href="index.html" class="active" aria-current="page">Home</a>
     <a href="articles.html">Articles</a>
     <a href="about.html">About</a>
     <a href="mission.html">Mission</a>
@@ -55,10 +56,11 @@
 <header class="masthead">
   <div class="live-date" id="liveDate"></div>
   <div class="date-line">Independent Digital Media Publication — Est. 2026</div>
-  <h1 class="logo">Mulat Media</h1>
+  <div class="logo">Mulat Media</div>
   <p class="tagline">Stories That Inform. Voices That Matter.</p>
 </header>
 
+<main id="main-content">
 <!-- HERO -->
 <section class="hero">
   <div class="wrap">
@@ -69,7 +71,7 @@
       <a href="about.html" class="btn">Read Our Story</a>
     </div>
     <figure class="hero-media">
-      <img src="assets/images/image1.jpeg" alt="image-1">
+      <img src="assets/images/image1.jpeg" alt="MULAT MEDIA editors reviewing the front page" fetchpriority="high" decoding="async">
       <figcaption>
         <strong>Newsroom, MULAT MEDIA</strong>
         Editors reviewing tomorrow's front page.
@@ -85,7 +87,7 @@
     <div class="grid-layout">
       <article class="main-story">
         <figure class="main-story-media">
-          <img src="assets/images/image2.jpeg" alt="image-2">
+          <img src="assets/images/image2.jpeg" alt="MULAT MEDIA newsroom team working on a story" loading="lazy" decoding="async">
         </figure>
         <span class="tag">Organization</span>
         <h2>Inside MULAT MEDIA: Building a Newsroom for the Next Generation</h2>
@@ -145,49 +147,49 @@
     <div class="member-grid">
       <article class="member-card">
         <div class="member-photo">
-          <img src="assets/images/lee.jpg" alt="Ms.Lee-photo">
+          <img src="assets/images/lee.jpg" alt="Portrait of Jang Mee B. Lee" loading="lazy" decoding="async">
         </div>
         <h3 class="member-name">Jang Mee B. Lee</h3>
         <a href="members/jang-mee-lee.html" class="view-link">View Profile →</a>
       </article>
       <article class="member-card">
         <div class="member-photo">
-          <img src="assets/images/baggao.JPG" alt="baggao-photo">
+          <img src="assets/images/baggao.JPG" alt="Portrait of Maxene Q. Baggao" loading="lazy" decoding="async">
         </div>
         <h3 class="member-name">Maxene Q. Baggao</h3>
         <a href="members/maxene-baggao.html" class="view-link">View Profile →</a>
       </article>
       <article class="member-card">
         <div class="member-photo">
-          <img src="assets/images/rodriguez.JPG" alt="rodriguez-photo">
+          <img src="assets/images/rodriguez.JPG" alt="Portrait of Kaizen C. Rodriguez" loading="lazy" decoding="async">
         </div>
         <h3 class="member-name">Kaizen  C. Rodriguez</h3>
         <a href="members/kaizen-rodriguez.html" class="view-link">View Profile →</a>
       </article>
       <article class="member-card">
         <div class="member-photo">
-          <img src="assets/images/jaime.JPG" alt="jaime-photo">
+          <img src="assets/images/jaime.JPG" alt="Portrait of Kyla Rex Jaime" loading="lazy" decoding="async">
         </div>
         <h3 class="member-name">Kyla Rex Jaime</h3>
         <a href="members/kyla-jaime.html" class="view-link">View Profile →</a>
       </article>
       <article class="member-card">
         <div class="member-photo">
-          <img src="assets/images/ollagangi.png" alt="ollangani-photo">
+          <img src="assets/images/ollagangi.png" alt="Portrait of Macy Ollagangi" loading="lazy" decoding="async">
         </div>
         <h3 class="member-name">Macy Ollagangi</h3>
         <a href="members/macy-ollagangi.html" class="view-link">View Profile →</a>
       </article>
       <article class="member-card">
         <div class="member-photo">
-          <img src="assets/images/binondo.JPG" alt="binondo-photo">
+          <img src="assets/images/binondo.JPG" alt="Portrait of Mharielle B. Binondo" loading="lazy" decoding="async">
         </div>
         <h3 class="member-name">Mharielle B. Binondo</h3>
         <a href="members/mharielle-binondo.html" class="view-link">View Profile →</a>
       </article>
       <article class="member-card">
         <div class="member-photo">
-          <img src="assets/images/toledo.JPG" alt="toledo-photo">
+          <img src="assets/images/toledo.JPG" alt="Portrait of Zildjian Faith F. Toledo" loading="lazy" decoding="async">
         </div>
         <h3 class="member-name">Zildjian Faith F. Toledo</h3>
         <a href="members/zildjian-toledo.html" class="view-link">View Profile →</a>
@@ -200,6 +202,7 @@
   </div>
 </section>
 
+</main>
 <!-- FOOTER -->
 <footer>
   <div class="wrap">
@@ -257,18 +260,27 @@
 
 <script>
   (function () {
-    var minDisplayTime = 1400;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var minDisplayTime = reduceMotion ? 0 : 1400;
     var startTime = Date.now();
+    var hidden = false;
 
     function hidePreloader() {
+      if (hidden) return;
+      hidden = true;
       var preloader = document.getElementById('preloader');
       if (preloader) {
         preloader.classList.add('preloader-hidden');
         document.body.classList.remove('preloader-active');
         setTimeout(function () {
           preloader.remove();
-        }, 650);
+        }, reduceMotion ? 0 : 650);
       }
+    }
+
+    if (reduceMotion) {
+      hidePreloader();
+      return;
     }
 
     window.addEventListener('load', function () {
@@ -276,6 +288,7 @@
       var remaining = Math.max(minDisplayTime - elapsed, 0);
       setTimeout(hidePreloader, remaining);
     });
+    setTimeout(hidePreloader, 4000);
   })();
 </script>
 

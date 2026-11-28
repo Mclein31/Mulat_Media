@@ -19,6 +19,7 @@
 <link rel="icon" type="image/png" href="assets/logo/mulat-logo.png">
 </head>
 <body data-prefix="">
+<a href="#main-content" class="skip-link">Skip to main content</a>
 <!-- THEME TOGGLE -->
 <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" data-icon-path="assets/icons/">
   <img id="themeToggleIcon" src="assets/icons/dark-mode.png" alt="Switch to dark mode">
@@ -39,7 +40,7 @@
     <a href="vision.html">Vision</a>
     <a href="core-values.html">Core Values</a>
     <a href="members.html">Members</a>
-    <a href="acknowledgement.html" class="active">Acknowledgement</a>
+    <a href="acknowledgement.html" class="active" aria-current="page">Acknowledgement</a>
     <a href="special-features.html">Special Features</a>
     </div>
   </div>
@@ -49,10 +50,11 @@
 <header class="masthead">
   <div class="live-date" id="liveDate"></div>
   <div class="date-line">Independent Digital Media Publication — Est. 2026</div>
-  <h1 class="logo">Mulat Media</h1>
+  <div class="logo">Mulat Media</div>
   <p class="tagline">Stories That Inform. Voices That Matter.</p>
 </header>
 
+<main id="main-content">
 <!-- SUBMIT BAR -->
 <div class="submit-bar">
   <span class="who" id="submitWho"></span>
@@ -82,7 +84,7 @@
       <h2 id="submitCardTitle">Notice Details</h2>
       <p class="sub" id="submitCardSub">Published notices appear on the Acknowledgement page, credited to your name, with their own "Continue Reading" page. Only Jang Mee B. Lee can post, edit, or delete items here.</p>
 
-      <div class="form-msg" id="submitMsg"></div>
+      <div class="form-msg" id="submitMsg" role="status" aria-live="polite"></div>
 
       <form id="articleForm" novalidate>
         <div class="form-field">
@@ -130,7 +132,7 @@
               <button type="button" class="dropzone-remove" id="dropzoneRemove" aria-label="Remove photo">&times; Remove photo</button>
             </div>
           </div>
-          <div class="hint" id="dropzoneError" style="display:none;color:#8a1f1f;"></div>
+          <div class="hint" id="dropzoneError" role="alert" style="display:none;color:#8a1f1f;"></div>
           <div class="dropzone-or"><span>or paste an image URL instead</span></div>
           <input type="url" id="articleImage" placeholder="https://...">
         </div>
@@ -159,6 +161,7 @@
 </div>
 
 
+</main>
 <!-- FOOTER -->
 <footer>
   <div class="wrap">

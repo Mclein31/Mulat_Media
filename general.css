@@ -58,6 +58,27 @@
     outline-offset:3px;
   }
 
+  .skip-link{
+    position:fixed;
+    top:-100px;
+    left:16px;
+    z-index:10000;
+    padding:10px 16px;
+    background:var(--stormy);
+    color:var(--paper);
+    font-family:'DM Sans', sans-serif;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.04em;
+    border:2px solid var(--electric-teal);
+    border-radius:6px;
+    transition:top .15s ease;
+  }
+  .skip-link:focus,
+  .skip-link:focus-visible{
+    top:16px;
+  }
+
   .wrap{
     max-width:1240px;
     margin:0 auto;
@@ -1363,5 +1384,26 @@
     .wordle-key.key-wide{
       font-size:10px;
       flex:1.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    html, body, .skip-link, .theme-toggle, .wordle-toggle, .mulat-stats-widget,
+    .wordle-modal-overlay, .wordle-dialog, .wordle-toast, .wordle-tile,
+    .wordle-key, .wordle-btn-primary, .wordle-btn-secondary{
+      transition:none !important;
+      animation:none !important;
+    }
+    #preloader .preloader-logo,
+    .stats-like-btn.pop-anim,
+    .stats-like-btn.shake-anim,
+    .floating-heart,
+    .wordle-row.shake,
+    .wordle-tile.pop,
+    .wordle-tile.flip-in,
+    .wordle-tile.flip-out,
+    .wordle-tile.dance{
+      animation:none !important;
     }
   }
